@@ -45,4 +45,4 @@ Bazuca Battery bundles [bclm](https://github.com/zackelia/bclm) (MIT, © Zack El
 
 ## License
 
-MIT — see [LICENSE](LICENSE). © 2026 Bazuca Soft.
+MIT — see [LICENSE](LICENSE). © 2026 Francisco Pedroso (Bazuca Soft).

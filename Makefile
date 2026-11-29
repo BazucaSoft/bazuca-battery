@@ -1,4 +1,5 @@
 # Builds "Bazuca Battery.app" for Intel Macs (macOS 12+) and installs it in /Applications: make
+# `make zip` makes Bazuca-Battery.zip for a GitHub release instead.
 # The bundle is put together in a new folder and moved into place: rewriting the binary in place makes the
 # kernel kill the next launch (cached signature no longer matches, OS_REASON_CODESIGNING).
 # Personal settings go in local.mk (not in git), for example:
@@ -10,6 +11,7 @@ NAME = battery
 EXE = Bazuca Battery
 APP = /Applications/Bazuca Battery.app
 TMP = $(NAME).app.tmp
+ZIP = Bazuca-Battery.zip
 SIGN = -
 -include local.mk
 RESTART = launchctl bootout gui/$$(id -u)/local.$(NAME) 2>/dev/null; sleep 2; launchctl bootstrap gui/$$(id -u) ~/Library/LaunchAgents/local.$(NAME).plist
@@ -17,11 +19,19 @@ RESTART = launchctl bootout gui/$$(id -u)/local.$(NAME) 2>/dev/null; sleep 2; la
 install: bundle
 	rm -rf "$(APP)" && mv $(TMP) "$(APP)"
 
+# The app for a GitHub release, always ad-hoc signed: $(ZIP)
+zip:
+	$(MAKE) bundle SIGN=-
+	rm -rf zip.tmp && mkdir zip.tmp && mv $(TMP) "zip.tmp/$(EXE).app"
+	ditto -c -k --keepParent "zip.tmp/$(EXE).app" $(ZIP)
+	rm -rf zip.tmp
+
 bundle:
 	rm -rf $(TMP) && mkdir -p $(TMP)/Contents/MacOS $(TMP)/Contents/Resources
 	swiftc -O -swift-version 5 -target x86_64-apple-macos12.0 -o "$(TMP)/Contents/MacOS/$(EXE)" *.swift
 	strip -x "$(TMP)/Contents/MacOS/$(EXE)"
 	cp Info.plist $(TMP)/Contents/
+	cp LICENSE $(TMP)/Contents/Resources/
 	cp $(NAME).icns $(TMP)/Contents/Resources/
 	cp install.sh bclm bclm-LICENSE $(TMP)/Contents/Resources/
 	codesign -s "$(SIGN)" -f $(TMP)
@@ -33,4 +43,4 @@ other: bundle
 	ssh $(OTHER) 'rm -rf "$(APP)" && mv /Applications/$(TMP) "$(APP)" && { $(RESTART); }'
 	rm -rf $(TMP)
 
-.PHONY: install bundle other
+.PHONY: install zip bundle other
