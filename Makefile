@@ -43,4 +43,18 @@ other: bundle
 	ssh $(OTHER) 'rm -rf "$(APP)" && mv /Applications/$(TMP) "$(APP)" && { $(RESTART); }'
 	rm -rf $(TMP)
 
-.PHONY: install zip bundle other
+# Publishes v$(VERSION) on GitHub with $(ZIP) (needs gh with push access): change CFBundleShortVersionString in
+# Info.plist and commit first. The notes list the commits since the previous release.
+VERSION = $(shell /usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Info.plist)
+release:
+	@[ -z "$$(git status --porcelain)" ] || { echo "Commit your changes first."; exit 1; }
+	@! gh release view v$(VERSION) >/dev/null 2>&1 || { echo "v$(VERSION) exists: change CFBundleShortVersionString in Info.plist."; exit 1; }
+	git push -q
+	$(MAKE) zip
+	git fetch -q --tags
+	N=$$(mktemp) && PREV=$$(git describe --tags --abbrev=0 2>/dev/null || true) && \
+		{ git log --format='- %s' $${PREV:+$$PREV..}HEAD; printf '\nInstall and requirements: see the README.\n'; } > $$N && \
+		gh release create v$(VERSION) $(ZIP) --title "$(EXE) $(VERSION)" --notes-file $$N; rm -f $$N
+	rm -f $(ZIP)
+
+.PHONY: install release zip bundle other
