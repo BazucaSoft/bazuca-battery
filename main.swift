@@ -63,6 +63,44 @@ func readBattery() -> Battery {
     return b
 }
 
+/// The leaf of the app icon, for the menu bar (template, so it follows light and dark menu bars).
+/// Same drawing as battery.icns: a leaf tilted 45° with a curved midrib cut out and a stem.
+let leafIcon: NSImage = {
+    let img = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
+        let t = NSAffineTransform()
+        t.translateX(by: 9.7, yBy: 9)
+        t.rotate(byDegrees: 45)
+        t.scale(by: 0.0337)
+        t.concat()
+        NSColor.black.set()
+        let leaf = NSBezierPath()
+        leaf.move(to: NSPoint(x: 0, y: -262))
+        leaf.curve(to: NSPoint(x: 152, y: 62), controlPoint1: NSPoint(x: 115, y: -205), controlPoint2: NSPoint(x: 200, y: -70))
+        leaf.curve(to: NSPoint(x: 0, y: 196), controlPoint1: NSPoint(x: 115, y: 160), controlPoint2: NSPoint(x: 40, y: 196))
+        leaf.curve(to: NSPoint(x: -152, y: 62), controlPoint1: NSPoint(x: -40, y: 196), controlPoint2: NSPoint(x: -115, y: 160))
+        leaf.curve(to: NSPoint(x: 0, y: -262), controlPoint1: NSPoint(x: -200, y: -70), controlPoint2: NSPoint(x: -115, y: -205))
+        leaf.fill()
+        let midrib = NSBezierPath()
+        midrib.move(to: NSPoint(x: 0, y: 128))
+        midrib.curve(to: NSPoint(x: 0, y: -178), controlPoint1: NSPoint(x: 9.3, y: 29.3), controlPoint2: NSPoint(x: 9.3, y: -72.7))
+        midrib.lineWidth = 26
+        midrib.lineCapStyle = .round
+        NSGraphicsContext.current?.compositingOperation = .clear
+        midrib.stroke()
+        NSGraphicsContext.current?.compositingOperation = .sourceOver
+        let stem = NSBezierPath()
+        stem.move(to: NSPoint(x: 0, y: 170))
+        stem.curve(to: NSPoint(x: -30, y: 292), controlPoint1: NSPoint(x: 1.3, y: 216.7), controlPoint2: NSPoint(x: -8.7, y: 257.3))
+        stem.lineWidth = 36
+        stem.lineCapStyle = .round
+        stem.stroke()
+        return true
+    }
+    img.isTemplate = true
+    img.accessibilityDescription = "Bazuca Battery"
+    return img
+}()
+
 final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     let menu = NSMenu()
@@ -96,7 +134,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         // Leaf = a limit is on; bolt = full charge (stays visible so it isn't forgotten).
         let full = (limit ?? 100) >= 100
-        let img = NSImage(systemSymbolName: full ? "bolt.fill" : "leaf.fill", accessibilityDescription: "Bazuca Battery")
+        let img = full ? NSImage(systemSymbolName: "bolt.fill", accessibilityDescription: "Bazuca Battery") : leafIcon
         img?.isTemplate = true
         item.button?.image = img
         item.button?.toolTip = "Battery \(b.percent)% · limit \(limit.map { "\($0)%" } ?? "?")"
