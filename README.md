@@ -4,6 +4,8 @@
 
 Limits how far the battery charges, from the menu bar — keeps a Mac that is always plugged in healthy.
 
+![The Bazuca Battery menu: battery and health, and the three charge limits](screenshots/01-charge-limits.webp)
+
 ## Features
 
 - **Server — 60%**: always plugged in (recommended for a Mac used as a server)
