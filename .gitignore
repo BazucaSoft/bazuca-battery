@@ -2,3 +2,6 @@ local.mk
 *.app.tmp/
 *.zip
 zip.tmp/
+linux/build/
+linux/bazuca-battery
+linux/bazuca-battery-helper

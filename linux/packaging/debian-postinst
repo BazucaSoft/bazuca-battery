@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    /usr/libexec/bazuca-battery/migrate.sh
+fi

@@ -1,0 +1,14 @@
+Package: bazuca-battery
+Version: @VERSION@-1
+Architecture: @ARCH@
+Section: utils
+Priority: optional
+Maintainer: Francisco Pedroso <11177277+FranciscoPedroso@users.noreply.github.com>
+Homepage: https://github.com/BazucaSoft/bazuca-battery
+Depends: libc6, libglib2.0-0t64 | libglib2.0-0, libsoup-3.0-0, libjson-glib-1.0-0, pkexec | policykit-1
+Recommends: packagekit
+Description: Limit how far the battery charges
+ A top bar icon with three charge limits (60%, 80%, 100%) to keep a laptop that
+ is always plugged in healthy. Works on laptops whose kernel driver has a charge
+ limit (ThinkPad, ASUS, Dell, Framework, System76…) and on Intel Macs. The limit
+ is set again at every startup, and the app updates itself.

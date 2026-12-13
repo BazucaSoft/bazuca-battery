@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ]; then
+    systemctl disable bazuca-battery.service >/dev/null 2>&1 || true
+    # Without the app nothing could change the limit again: back to a full charge, and close the icon.
+    /usr/libexec/bazuca-battery/bazuca-battery-helper write 100 >/dev/null 2>&1 || true
+    pkill -x bazuca-battery >/dev/null 2>&1 || true
+fi

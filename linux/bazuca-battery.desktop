@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Bazuca Battery
+Comment=Limit how far the battery charges
+Exec=bazuca-battery
+Icon=bazuca-battery
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=battery;charge;limit;health;
+StartupNotify=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-UsesNotifications=true

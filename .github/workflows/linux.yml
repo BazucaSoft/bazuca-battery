@@ -1,0 +1,55 @@
+# Bazuca Battery for Linux: builds the .deb and .rpm packages for x86_64 and ARM64. When a release is published
+# (`make release` on the Mac), the .deb is attached to it next to the Mac app's zip; the Linux app updates from it.
+# Built on Ubuntu 22.04, the oldest base supported, so the packages run on the newer distributions too.
+name: Linux
+
+on:
+  push:
+    branches: [main]
+    paths: ["linux/**", "Info.plist", ".github/workflows/linux.yml"]
+  pull_request:
+    paths: ["linux/**"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  packages:
+    name: packages (${{ matrix.arch }})
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-22.04
+          - arch: aarch64
+            runner: ubuntu-22.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the build tools and libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libglib2.0-dev libsoup-3.0-dev libjson-glib-dev \
+            rpm desktop-file-utils libxml2-utils
+      - name: Check the desktop entry and the polkit action
+        run: |
+          desktop-file-validate linux/bazuca-battery.desktop
+          xmllint --noout linux/com.bazucasoft.battery.policy.in
+      - run: make -C linux CFLAGS="-O2 -Wall -Wextra -Werror"
+      - run: make -C linux deb rpm
+      - name: Check the .deb
+        run: dpkg-deb --info linux/build/*.deb && dpkg-deb --contents linux/build/*.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.arch }}
+          path: |
+            linux/build/*.deb
+            linux/build/*.rpm
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: linux/build/*.deb  # only the .deb for now

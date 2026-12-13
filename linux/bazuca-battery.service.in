@@ -1,0 +1,10 @@
+[Unit]
+Description=Bazuca Battery: set the remembered charge limit again
+After=sysinit.target
+
+[Service]
+Type=oneshot
+ExecStart=@HELPER@ restore
+
+[Install]
+WantedBy=multi-user.target
