@@ -37,7 +37,8 @@ For Ubuntu, Linux Mint, Debian, Pop!_OS and other distributions based on them:
 2. Open it: on Ubuntu the App Center opens it, click **Install**. Or in a terminal:
    `sudo apt install ./bazuca-battery_*_amd64.deb`
 
-On Fedora and openSUSE, build the .rpm from the source for now (`make -C linux rpm`, see below).
+On Fedora and openSUSE: download `bazuca-battery-<version>.x86_64.rpm` (`aarch64` on ARM) and
+`sudo dnf install ./bazuca-battery-*.rpm` (`sudo zypper install` on openSUSE).
 
 It starts at every login, as an icon in the top bar. It updates itself: when there's a new version, its menu says
 so, and the system asks for your password to install it. Ubuntu 22.04 or later, Debian 12 or later, Fedora 38 or later.
@@ -70,7 +71,7 @@ sudo apt install build-essential libglib2.0-dev libsoup-3.0-dev libjson-glib-dev
 make -C linux && sudo make -C linux install      # or: make -C linux deb / rpm
 ```
 
-GitHub Actions build the .deb and .rpm packages, and attach the .deb to each release that `make release` publishes.
+GitHub Actions build the .deb and .rpm packages and attach them to each release that `make release` publishes.
 
 ## How it works
 
