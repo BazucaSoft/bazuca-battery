@@ -16,7 +16,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/io.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
@@ -25,6 +24,9 @@
 #define STATE_FILE STATE_DIR "/limit"
 
 // ---- SMC (Intel Macs) ----
+
+#if defined(__x86_64__) || defined(__i386__)  // I/O ports only exist on x86, and so do Intel Macs
+#include <sys/io.h>
 
 #define SMC_DATA 0x300
 #define SMC_CMD 0x304
@@ -120,6 +122,11 @@ static int mac_write(int limit) {
         if (!smc_write("BCLM", &v, 1) && mac_read() == limit) return 0;
     return -1;
 }
+#else
+static int is_mac(void) { return 0; }
+static int mac_read(void) { return -1; }
+static int mac_write(int limit) { (void)limit; return -1; }
+#endif
 
 // ---- Standard kernel interface ----
 

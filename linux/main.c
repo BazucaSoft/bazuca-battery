@@ -71,11 +71,15 @@ static char *threshold_file(void) {
 }
 
 static gboolean is_mac(void) {
+#if defined(__x86_64__) || defined(__i386__)
     char *vendor = NULL;
     gboolean mac = g_file_get_contents("/sys/class/dmi/id/sys_vendor", &vendor, NULL, NULL) &&
                    g_str_has_prefix(vendor, "Apple");
     g_free(vendor);
     return mac;
+#else
+    return FALSE;  // only Intel Macs have the SMC the helper writes to
+#endif
 }
 
 /// Whether this computer can limit its charge at all: the driver's file, or the SMC of an Intel Mac.
